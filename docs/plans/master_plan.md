@@ -2177,7 +2177,7 @@ This is a completion record, not a new build queue or acceptance of unrelated tr
 | `README.md` | User-visible migration outcome |
 | `docs/plans/master_plan.md` | This closeout and current editable-tab instruction |
 | `CLAUDE.md` | Current naming and workbook-audit status |
-| `MEMORY.md` | Replace stale unbuilt implementation handoff |
+| `MEMORY.md` (since removed from the repository) | Replace stale unbuilt implementation handoff |
 
 ### Verification and remaining boundaries
 

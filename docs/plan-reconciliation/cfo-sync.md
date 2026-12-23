@@ -26,6 +26,6 @@ Preview executed: CREATE one umbrella and seven step issues; ENRICH 0, UPDATE ex
 
 Umbrella re-edited with all seven actual issue numbers. The orchestrator backfilled all seven master Issue fields. Source footer records baseline `243212e`; issues describe planned work, not implementation completion. No private workbook identifiers, account addresses, transaction samples or financial results were sent to GitHub.
 
-Next: `/build-phase --plan docs/plans/master_plan.md --phase CFO --steps 57,58,59,60,61,62` — run in `C:\Users\abero\dev\np-finance` in an Opus Claude Code session. Step 63 is separate live acceptance. Preserve existing dirty work and paused worktrees; this synchronization does not release other tracks.
+Next: `/build-phase --plan docs/plans/master_plan.md --phase CFO --steps 57,58,59,60,61,62` — run in `C:\Users\<you>\dev\np-finance` in an Opus Claude Code session. Step 63 is separate live acceptance. Preserve existing dirty work and paused worktrees; this synchronization does not release other tracks.
 
 Plan pipeline: /plan-review + /plan-redline (delegated approval) + /plan-wrap → /repo-sync (step 4 of 5) → /build-phase

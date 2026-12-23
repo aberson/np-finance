@@ -1,6 +1,6 @@
 # Phase 10 build handoff — paused during Step 51
 
-**Project:** C:\Users\abero\dev\np-finance
+**Project:** C:\Users\<you>\dev\np-finance
 **Plan:** docs/plans/master_plan.md
 **Pause date:** 2026-09-24 (America/Los_Angeles)
 
@@ -8,7 +8,7 @@
 
 In the project directory, run git log --oneline -5, git rev-parse --short HEAD, and
 git status --short --branch. Then run:
-git -C C:\Users\abero\dev\worktree_build-step-51-20260924005815 status --short
+git -C C:\Users\<you>\dev\worktree_build-step-51-20260924005815 status --short
 Reconcile any changes before resuming. The preserved branch is
 build-step-51-20260924005815, based on 64a499c.
 
@@ -20,7 +20,7 @@ build-step-51-20260924005815, based on 64a499c.
 - The Step 51 worktree contains uncommitted np_finance/cli.py, new
   np_finance/mail_actions.py, tests/test_mail_actions.py, and fictional fixtures in
   tests/fixtures/mail_actions/. Its developer report is at
-  C:\Users\abero\dev\worktree_build-step-51-20260924005815\.build-step\dev-report.md.
+  C:\Users\<you>\dev\worktree_build-step-51-20260924005815\.build-step\dev-report.md.
   Keep this worktree; it is the only copy of the unfinished implementation.
 - The resumed-session host isolation and authenticated verdict-service probes passed.
   The Step 51 verdict service was closed and its sidecar removed when the operator
