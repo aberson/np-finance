@@ -1,23 +1,26 @@
-# Monthly report — unattended GitHub Actions cron.
+# Monthly report - manually started GitHub Actions run (Actions tab -> Run workflow).
 #
-# Scheduling caveats for a PUBLIC repo (load-bearing):
-#   * Scheduled (`schedule:`) workflows run only on the repository's DEFAULT branch.
-#   * GitHub auto-DISABLES the schedule after 60 days of NO repository activity. The cron
-#     merely firing does NOT count as activity, so a quiet repo silently stops reporting.
-#   * Counter: each run appends a UTC timestamp to `.github/last-run.txt` and pushes it. That
-#     push is genuine repo activity and resets the 60-day timer. The file is a liveness marker,
-#     NOT a report (reports are never committed — see the upload-artifact step).
+# Trigger posture (changed 2026-12): this public repository has no GOOGLE_SA_KEY_B64 /
+# PTA_CONFIG_B64 secrets, so the former monthly `schedule:` trigger failed every month with
+# "missing required config section: [organization]" (an empty decoded config.toml). The
+# schedule was removed; `workflow_dispatch` remains for a fork or private copy that adds its
+# own secrets. To schedule it again there, add back under `on:`:
+#     schedule:
+#       - cron: "0 9 1 * *"  # 09:00 UTC on the 1st of each month
+# and keep the keepalive step below: GitHub auto-disables a scheduled workflow after 60 days
+# of no repository activity (the cron firing does not count), and the step's push of a
+# timestamp to `.github/last-run.txt` resets that timer. The file is a liveness marker, NOT a
+# report (reports are never committed - see the upload-artifact step).
 #
 # Secrets posture: the service-account JSON and the private config.toml are stored as base64
 # GitHub Actions secrets and decoded to files at runtime WITHOUT ever echoing the decoded (or
 # raw) value to stdout. Reports may carry financial/identifying detail and are never committed;
-# they are attached as an ephemeral workflow artifact for the operator to download.
+# they are attached as an ephemeral workflow artifact. In a PUBLIC repository that artifact is
+# downloadable by any signed-in reader, so use a private copy for real data.
 
 name: Monthly report
 
 on:
-  schedule:
-    - cron: "0 9 1 * *"  # 09:00 UTC on the 1st of each month
   workflow_dispatch: {}  # manual run targets the current fiscal year (no inputs needed)
 
 permissions:
@@ -40,6 +43,21 @@ jobs:
       - name: Install dependencies
         run: uv sync --extra dev
 
+      - name: Check required secrets are configured
+        # Fails with a readable message instead of a config traceback. Tests only whether each
+        # value is empty; never prints it.
+        env:
+          GOOGLE_SA_KEY_B64: ${{ secrets.GOOGLE_SA_KEY_B64 }}
+          PTA_CONFIG_B64: ${{ secrets.PTA_CONFIG_B64 }}
+        run: |
+          missing=""
+          [ -n "$GOOGLE_SA_KEY_B64" ] || missing="$missing GOOGLE_SA_KEY_B64"
+          [ -n "$PTA_CONFIG_B64" ] || missing="$missing PTA_CONFIG_B64"
+          if [ -n "$missing" ]; then
+            echo "::error::Repository secret(s) not set:$missing. See docs/workflows.md (Monthly reports in GitHub Actions)."
+            exit 1
+          fi
+
       - name: Restore credentials + config
         env:
           GOOGLE_SA_KEY_B64: ${{ secrets.GOOGLE_SA_KEY_B64 }}
@@ -61,7 +79,7 @@ jobs:
           path: reports/output/
           if-no-files-found: warn
 
-      - name: Keepalive push (resets the 60-day scheduler-disable timer)
+      - name: Keepalive push (resets the 60-day scheduler-disable timer if a schedule is re-added)
         run: |
           STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           echo "$STAMP monthly-report run" >> .github/last-run.txt

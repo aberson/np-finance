@@ -44,8 +44,8 @@ on Windows and optional; HTML is the primary format.)
 
 The toolkit reads/writes your Sheet as a **service account** — a robot Google identity with
 its own email. You create it once in the browser, download its key, and share your Sheet with
-its email. No human login is ever needed after that (this is what lets the monthly GitHub
-Actions cron run unattended).
+its email. No human login is ever needed after that (this is what lets the optional GitHub
+Actions report run without a login; see [monthly reports](docs/workflows.md#monthly-reports-in-github-actions-optional)).
 
 In the [Google Cloud Console](https://console.cloud.google.com/):
 

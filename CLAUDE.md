@@ -34,7 +34,7 @@ financial reports use GitHub Actions.
 | Main Report Set export (optional) | `[reports]` → `playwright` Chromium (offline PDF/PNG of the four summaries) |
 | CLI / config | stdlib `argparse` / `tomllib` |
 | Web proof (optional) | `[web]` → `fastapi` + `uvicorn` + `google-cloud-firestore` + `cryptography` |
-| Scheduler | GitHub Actions cron (`0 9 1 * *`) + `workflow_dispatch` |
+| Scheduler | GitHub Actions `workflow_dispatch` only (schedule removed 2026-12: the public repo has no report secrets) |
 | Lint / type / test | `ruff`, `mypy --strict`, `pytest`, `playwright` (+ `httpx`) — all four are `[dev]` deps |
 
 ## 3. Key commands
@@ -119,7 +119,7 @@ np_finance/        package (flat layout): config, ids, schema, models, sheets,
                     analytics/, reports/(templates/)
 tests/              fake-org fixtures + mocked gspread; test_smoke_pipeline.py is the wiring gate
 .github/            last-run.txt (scheduler keepalive) + workflows/ci.yml (PR gate)
-                    + workflows/monthly-report.yml (cron — reports only, no mail)
+                    + workflows/monthly-report.yml (manual dispatch — reports only, no mail)
 secrets/            gitignored — service-account.json, gmail-client-secret.json,
                     gmail-token.json (minted at first consent; never printed)
 mail_samples/       gitignored — fetched .eml + legacy Takeout .mbox, side by side (flat)
@@ -453,8 +453,10 @@ changed-file Ruff/format passed. This does not complete Phase 10 or financial ac
   monthly workflow does reports only.
 - Optional `[pdf]` extra needs WeasyPrint's Pango/Cairo native libs (heavy on Windows — PDF is
   optional; HTML is the primary output).
-- GitHub repo secrets for CI: `GOOGLE_SA_KEY_B64`, `PTA_CONFIG_B64`.
-- **Scheduled-workflow keepalive.** GitHub disables scheduled workflows in **public** repos after
+- GitHub repo secrets for the monthly-report workflow: `GOOGLE_SA_KEY_B64`, `PTA_CONFIG_B64`.
+  The public repo has none, so its `schedule:` trigger was removed (2026-12) after monthly
+  failures; the workflow now runs only on manual dispatch and fails early if either is unset.
+- **Scheduled-workflow keepalive (applies only if a schedule is re-added).** GitHub disables scheduled workflows in **public** repos after
   60 days of no repository activity (the monthly cron firing does **not** count). `monthly-report.yml`
   pushes a `.github/last-run.txt` timestamp each run to reset that timer. If the workflow ever shows
   as disabled, re-enable it one-click under the repo's **Actions** tab → the workflow → "Enable

@@ -1,10 +1,12 @@
-"""Static guards on the unattended monthly-report GitHub Actions workflow.
+"""Static guards on the manually started monthly-report GitHub Actions workflow.
 
 These assertions read ``.github/workflows/monthly-report.yml`` as TEXT (stdlib only — no
-``pyyaml`` dependency in the base suite) and lock in the contract that matters for an
-unattended, PUBLIC-repo scheduled job:
+``pyyaml`` dependency in the base suite) and lock in the contract that matters for a
+PUBLIC-repo report job:
 
-* it is scheduled monthly (``0 9 1 * *``) AND manually dispatchable (``workflow_dispatch``);
+* it is manually dispatchable (``workflow_dispatch``) and has NO active ``schedule:`` trigger
+  (the public repo has no report secrets, so a schedule only produced a red run each month);
+* it checks that both secrets are set before decoding them, without printing either;
 * it runs the report generator with ``--variant both``;
 * **secret safety** — the base64 secrets are decoded to FILES via redirect, and the decoded
   (or raw) secret is NEVER echoed/cat'd to stdout (a leaked secret in a public-repo run log is
@@ -37,10 +39,23 @@ def test_workflow_file_exists() -> None:
     assert _WORKFLOW.is_file(), f"missing workflow file: {_WORKFLOW}"
 
 
-def test_schedule_and_dispatch_triggers() -> None:
+def test_dispatch_only_trigger() -> None:
     text = _workflow_text()
-    assert "0 9 1 * *" in text, "monthly cron schedule '0 9 1 * *' missing"
     assert "workflow_dispatch" in text, "manual workflow_dispatch trigger missing"
+    active = [line for line in _workflow_lines() if not line.lstrip().startswith("#")]
+    assert not any(line.strip() == "schedule:" for line in active), (
+        "the public repo has no report secrets; an active schedule only fails monthly"
+    )
+    assert not any("cron:" in line for line in active), "no active cron entry expected"
+
+
+def test_missing_secrets_fail_before_decode() -> None:
+    text = _workflow_text()
+    check = text.index("Check required secrets are configured")
+    restore = text.index("Restore credentials + config")
+    assert check < restore, "the secret presence check must run before decoding"
+    assert '[ -n "$GOOGLE_SA_KEY_B64" ]' in text
+    assert '[ -n "$PTA_CONFIG_B64" ]' in text
 
 
 def test_runs_report_with_both_variants() -> None:
